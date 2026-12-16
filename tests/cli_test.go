@@ -2,7 +2,6 @@ package tests
 
 import (
 	"bytes"
-	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -12,12 +11,13 @@ import (
 	"asmvm/src/cli"
 )
 
-const specificationOutput = "A=4, B=10, C=397\n" +
-	"A=0, B=505, C=11\n" +
-	"A=3, B=988, C=3\n" +
-	"A=5, B=642, C=12\n"
+const specificationOutput = "0x54, 0x8D, 0x01, 0x00, 0x00\n" +
+	"0xC8, 0x0F, 0x00, 0xC0, 0x02\n" +
+	"0xE3, 0x1E, 0x00, 0xC0, 0x00\n" +
+	"0x15, 0x14, 0x00, 0x00, 0x03\n" +
+	"Размер файла: 20 байт\n"
 
-// проверяет вывод полей из спецификации в тестовом режиме
+// проверяет байты из спецификации на экране и в файле
 func TestCLITestMode(t *testing.T) {
 	outputPath := filepath.Join(t.TempDir(), "program.bin")
 	args := []string{"-input", "../examples/spec.asm", "-output", outputPath, "-test"}
@@ -29,22 +29,22 @@ func TestCLITestMode(t *testing.T) {
 	if output.String() != specificationOutput {
 		t.Fatalf("неверный вывод: %s", &output)
 	}
-	if _, err := os.Stat(outputPath); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("на первом этапе бинарный файл не должен создаваться: %v", err)
-	}
+	assertFileBytes(t, outputPath, specificationBytes)
 }
 
-// проверяет вывод количества разобранных команд
+// проверяет запись файла и вывод его размера без тестового режима
 func TestCLIWithoutTestMode(t *testing.T) {
-	args := []string{"-input", "../examples/spec.asm", "-output", "program.bin"}
+	outputPath := filepath.Join(t.TempDir(), "program.bin")
+	args := []string{"-input", "../examples/spec.asm", "-output", outputPath}
 	var output, diagnostics bytes.Buffer
 	code := cli.Run(args, &output, &diagnostics)
 	if code != cli.Success || diagnostics.String() != "" {
 		t.Fatalf("код %d, ошибки: %s", code, &diagnostics)
 	}
-	if output.String() != "Разобрано команд: 4\n" {
+	if output.String() != "Размер файла: 20 байт\n" {
 		t.Fatalf("неверный вывод: %s", &output)
 	}
+	assertFileBytes(t, outputPath, specificationBytes)
 }
 
 // проверяет справку без обязательных аргументов
@@ -113,9 +113,10 @@ func (brokenWriter) Write([]byte) (int, error) {
 	return 0, io.ErrClosedPipe
 }
 
-// проверяет ошибки вывода справки, полей и количества команд
+// проверяет ошибки вывода справки, байтов и размера файла
 func TestCLIWriteErrors(t *testing.T) {
-	base := []string{"-input", "../examples/spec.asm", "-output", "x.bin"}
+	outputPath := filepath.Join(t.TempDir(), "program.bin")
+	base := []string{"-input", "../examples/spec.asm", "-output", outputPath}
 	cases := [][]string{{"--help"}, base, append(base, "-test")}
 	for _, args := range cases {
 		var diagnostics bytes.Buffer

@@ -5,7 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
+	"strings"
 
 	"asmvm/src/assembler"
 )
@@ -28,43 +28,27 @@ func Run(args []string, output, errorOutput io.Writer) int {
 	if err != nil {
 		return reportError(errorOutput, err, UsageError)
 	}
-	program, err := readProgram(opts.inputPath)
-	if err != nil {
-		return reportError(errorOutput, err, Failure)
-	}
-	if err := printProgram(program, opts.testMode, output); err != nil {
+	if err := assembleFile(opts, output); err != nil {
 		return reportError(errorOutput, err, Failure)
 	}
 	return Success
 }
 
-// открывает исходный файл и передает его парсеру
-func readProgram(path string) ([]assembler.Instruction, error) {
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, fmt.Errorf("не удалось открыть исходный файл: %w", err)
-	}
-	defer file.Close()
-	program, err := assembler.Parse(file)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return program, nil
-}
-
-// выводит поля команд в тестовом режиме или их количество
-func printProgram(program []assembler.Instruction, testMode bool, output io.Writer) error {
-	if !testMode {
-		_, err := fmt.Fprintf(output, "Разобрано команд: %d\n", len(program))
-		return err
-	}
-	for _, command := range program {
-		_, err := fmt.Fprintf(output, "A=%d, B=%d, C=%d\n", command.A, command.B, command.C)
-		if err != nil {
-			return err
+// выводит байты команд в тестовом режиме и размер файла
+func printResult(data []byte, testMode bool, output io.Writer) error {
+	if testMode {
+		for offset := 0; offset < len(data); offset += assembler.InstructionSize {
+			var parts []string
+			for _, value := range data[offset : offset+assembler.InstructionSize] {
+				parts = append(parts, fmt.Sprintf("0x%02X", value))
+			}
+			if _, err := fmt.Fprintln(output, strings.Join(parts, ", ")); err != nil {
+				return err
+			}
 		}
 	}
-	return nil
+	_, err := fmt.Fprintf(output, "Размер файла: %d байт\n", len(data))
+	return err
 }
 
 // пишет ошибку в stderr и возвращает нужный код

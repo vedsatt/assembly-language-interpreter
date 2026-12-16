@@ -50,8 +50,16 @@ func parseOperand(text string, min, max int, name string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("%s: некорректное целое число %q", name, text)
 	}
-	if value < min || value > max {
-		return 0, fmt.Errorf("%s: значение %d вне диапазона %d..%d", name, value, min, max)
+	if err := checkRange(value, min, max, name); err != nil {
+		return 0, err
 	}
 	return value, nil
+}
+
+// проверяет, помещается ли значение в поле команды
+func checkRange(value, min, max int, name string) error {
+	if value < min || value > max {
+		return fmt.Errorf("%s: значение %d вне диапазона %d..%d", name, value, min, max)
+	}
+	return nil
 }

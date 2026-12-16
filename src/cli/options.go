@@ -15,8 +15,8 @@ type options struct {
 const usage = `Usage: assembler -input program.asm -output program.bin [-test]
 
   -input   исходный файл
-  -output  путь к бинарному файлу для следующего этапа
-  -test    вывести поля команд A, B, C
+  -output  путь к бинарному файлу
+  -test    вывести байты команд
 `
 
 // читает параметры запуска и проверяет обязательные пути
