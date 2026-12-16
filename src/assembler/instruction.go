@@ -14,8 +14,11 @@ const (
 	registerBits    = 5
 	addressBits     = 27
 	constantBits    = 21
-	maxRegister     = (1 << registerBits) - 1
-	maxAddress      = (1 << addressBits) - 1
+	RegisterCount   = 1 << registerBits
+	MaxAddress      = (1 << addressBits) - 1
+	maxRegister     = RegisterCount - 1
+	maxAddress      = MaxAddress
+	opcodeMask      = (1 << opcodeBits) - 1
 	minConstant     = -(1 << (constantBits - 1))
 	maxConstant     = (1 << (constantBits - 1)) - 1
 	constantMask    = (1 << constantBits) - 1

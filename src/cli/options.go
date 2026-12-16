@@ -19,7 +19,6 @@ const usage = `Usage: assembler -input program.asm -output program.bin [-test]
   -test    вывести байты команд
 `
 
-// читает параметры запуска и проверяет обязательные пути
 func parseOptions(args []string) (options, error) {
 	var opts options
 	flags := flag.NewFlagSet("assembler", flag.ContinueOnError)
