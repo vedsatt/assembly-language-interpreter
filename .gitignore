@@ -1,0 +1,11 @@
+/bin/
+*.bin
+*.exe
+*.test
+/coverage.out
+/coverage.html
+/memory.json
+.DS_Store
+.idea/
+.vscode/
+*.swp
